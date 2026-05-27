@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Nina Strikes">
+<meta name="theme-color" content="#071828">
+<title>Nina — Strike Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --bg:#071828;--bg2:#0a1f30;--bg3:#0f2740;
+  --blue:#1e5a8c;--blue-l:#3a9ad4;--blue-ll:#d6eaf8;
+  --text:#dde8f2;--text2:#6a9ab8;--text3:#2a5a78;
+  --purple:#7030b0;--purple-l:#b070e0;
+  --green:#1a8050;--green-l:#40d090;
+  --orange:#c07020;--orange-l:#f0a040;
+  --border:#0f2a3e;--border2:#1a4060;
+  --r:12px;--rs:8px;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;overflow-x:hidden;}
+body{max-width:480px;margin:0 auto;min-height:100vh;}
+.screen{display:none;}
+
+/* Login */
+#login-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:100vh;padding:40px 32px;}
+.l-eye{font-size:10px;letter-spacing:4px;color:var(--text3);text-transform:uppercase;margin-bottom:8px;}
+.l-title{font-family:'DM Serif Display',serif;font-size:52px;color:var(--text);margin-bottom:4px;}
+.l-year{font-size:12px;color:var(--text3);margin-bottom:44px;}
+.l-who{font-size:10px;letter-spacing:3px;color:var(--text3);text-transform:uppercase;margin-bottom:14px;}
+.l-btn{width:100%;max-width:300px;padding:18px 22px;background:var(--bg2);
+  border:1px solid var(--border2);border-radius:var(--r);color:var(--text);
+  font-family:'DM Sans',sans-serif;font-size:16px;cursor:pointer;margin-bottom:10px;
+  display:flex;justify-content:space-between;align-items:center;}
+.l-btn.ed{border-color:var(--blue);}
+.l-badge{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);}
+.l-btn.ed .l-badge{color:var(--blue-l);}
+/* Password step */
+#pw-screen{display:none;flex-direction:column;align-items:center;justify-content:center;
+  min-height:100vh;padding:40px 32px;}
+.pw-back{font-size:10px;color:var(--text3);background:none;border:none;cursor:pointer;
+  font-family:'DM Sans',sans-serif;letter-spacing:1px;margin-bottom:32px;align-self:flex-start;}
+.pw-for{font-size:12px;color:var(--text3);margin-bottom:6px;}
+.pw-name{font-family:'DM Serif Display',serif;font-size:36px;color:var(--text);margin-bottom:32px;}
+.pw-label{font-size:10px;letter-spacing:3px;color:var(--text3);text-transform:uppercase;margin-bottom:10px;}
+.pw-input{width:100%;max-width:300px;padding:18px 20px;background:var(--bg2);
+  border:1px solid var(--border2);border-radius:var(--r);color:var(--text);
+  font-family:'DM Sans',sans-serif;font-size:22px;letter-spacing:6px;text-align:center;
+  margin-bottom:12px;}
+.pw-input:focus{outline:none;border-color:var(--blue);}
+.pw-err{font-size:12px;color:#f06060;margin-bottom:12px;min-height:18px;}
+.pw-btn{width:100%;max-width:300px;padding:17px;background:linear-gradient(135deg,#0f3a6a,#071e3a);
+  border:1px solid var(--blue);border-radius:var(--r);color:var(--blue-l);
+  font-size:15px;font-weight:600;font-family:'DM Serif Display',serif;cursor:pointer;
+  letter-spacing:2px;text-transform:uppercase;}
+
+/* App */
+#app-screen{display:none;padding-bottom:80px;}
+
+/* Header */
+.hdr{background:linear-gradient(135deg,#0d2d48,#071828);padding:20px 20px 14px;
+  border-bottom:2px solid var(--border2);position:sticky;top:0;z-index:100;}
+.hdr-row{display:flex;justify-content:space-between;align-items:flex-start;}
+.hdr-eye{font-size:9px;letter-spacing:4px;color:var(--text3);text-transform:uppercase;margin-bottom:3px;}
+.hdr-name{font-family:'DM Serif Display',serif;font-size:26px;color:var(--text);line-height:1;}
+.hdr-sub{font-size:10px;color:var(--text3);margin-top:3px;}
+.role-badge{font-size:10px;padding:4px 10px;border-radius:6px;margin-bottom:5px;display:inline-block;}
+.role-badge.ed{color:var(--green-l);background:#071e12;border:1px solid var(--green);}
+.role-badge.vw{color:var(--orange-l);background:#1e1000;border:1px solid var(--orange);}
+.sw-btn{font-size:10px;color:var(--text3);background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.sync-lbl{font-size:10px;color:var(--blue-l);margin-top:6px;min-height:16px;}
+
+/* Totals */
+.totals{background:#060f1a;padding:10px 14px;border-bottom:1px solid var(--border);overflow-x:auto;}
+.t-eye{font-size:8px;letter-spacing:3px;color:var(--text3);text-transform:uppercase;margin-bottom:7px;}
+.t-row{display:flex;gap:6px;min-width:max-content;}
+.mpill{background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:5px 8px;text-align:center;min-width:42px;}
+.mpill.on{background:var(--bg3);border-color:var(--blue);}
+.mpill-n{font-size:8px;color:var(--text3);}
+.mpill-c{font-size:19px;font-weight:600;line-height:1.2;color:var(--text3);}
+.mpill.on .mpill-c{color:var(--blue-l);}
+
+/* Views */
+.view{display:none;padding:14px;}
+.view.on{display:block;}
+.v-eye{font-size:9px;letter-spacing:3px;color:var(--text3);text-transform:uppercase;margin-bottom:12px;}
+
+/* Cards */
+.sc{background:var(--bg2);border:1px solid var(--border);border-left:4px solid var(--blue);
+  border-radius:var(--r);padding:13px 14px;margin-bottom:10px;}
+.sc.dr{background:#100818;border-color:#2a1040;border-left-color:var(--purple);}
+.sc-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
+.sc-type{font-size:13px;font-weight:600;color:var(--blue-l);margin-bottom:4px;}
+.sc.dr .sc-type{color:var(--purple-l);}
+.sc-meta{font-size:11px;color:var(--text3);}
+.sc-notes{font-size:11px;color:#3a6a88;margin-top:6px;font-style:italic;}
+.sc-acts{display:flex;gap:6px;flex-shrink:0;}
+.btn-e{background:var(--bg3);border:1px solid var(--border2);border-radius:6px;
+  color:var(--blue-l);font-size:12px;padding:6px 10px;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.btn-d{background:#120616;border:1px solid #2a0a40;border-radius:6px;
+  color:var(--purple);font-size:12px;padding:6px 10px;cursor:pointer;font-family:'DM Sans',sans-serif;}
+
+/* Edit card */
+.ec{background:#0a2032;border:2px solid var(--blue);border-radius:var(--r);padding:14px;margin-bottom:10px;}
+.ec-title{font-size:9px;letter-spacing:2px;color:var(--blue-l);text-transform:uppercase;margin-bottom:12px;}
+
+/* Form */
+.field{margin-bottom:16px;}
+.fl{font-size:9px;letter-spacing:2px;color:var(--text3);text-transform:uppercase;margin-bottom:7px;}
+.cr{display:flex;flex-wrap:wrap;gap:7px;}
+.chip{padding:12px 15px;border-radius:var(--rs);border:1px solid var(--border);
+  background:var(--bg2);color:var(--text3);font-size:13px;cursor:pointer;
+  font-family:'DM Sans',sans-serif;-webkit-appearance:none;}
+.chip.day{padding:11px 12px;}
+.chip.on{border-color:var(--blue);background:var(--bg3);color:var(--blue-l);font-weight:600;}
+.chip.drc.on{border-color:var(--purple);background:#1a0830;color:var(--purple-l);}
+textarea{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:var(--rs);
+  color:var(--text);font-size:14px;padding:12px;font-family:'DM Sans',sans-serif;resize:none;}
+.btn-p{width:100%;padding:17px;background:linear-gradient(135deg,#0f3a6a,#071e3a);
+  border:1px solid var(--blue);border-radius:var(--r);color:var(--blue-l);
+  font-size:15px;font-weight:600;font-family:'DM Serif Display',serif;cursor:pointer;
+  letter-spacing:2px;text-transform:uppercase;}
+.btn-s{padding:13px 16px;background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--r);color:var(--text3);font-size:13px;font-family:'DM Sans',sans-serif;cursor:pointer;}
+.brow{display:flex;gap:8px;}
+.brow .btn-p{font-size:13px;padding:13px;}
+.err{color:#f06060;font-size:12px;margin-bottom:10px;}
+.ok-msg{background:#071e12;border:1px solid var(--green);border-radius:var(--rs);
+  padding:14px;text-align:center;color:var(--green-l);font-size:15px;margin-bottom:14px;}
+.empty{text-align:center;padding:60px 20px;color:var(--text3);}
+.empty-i{font-size:44px;margin-bottom:10px;}
+
+/* Calendar */
+.cm-row{display:flex;gap:5px;overflow-x:auto;padding-bottom:10px;margin-bottom:14px;}
+.cm-btn{padding:7px 13px;border-radius:18px;white-space:nowrap;border:1px solid var(--border);
+  background:var(--bg2);color:var(--text3);font-size:12px;font-family:'DM Sans',sans-serif;cursor:pointer;}
+.cm-btn.on{border-color:var(--blue);background:var(--bg3);color:var(--blue-l);}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;}
+.cdh{text-align:center;font-size:10px;color:var(--text3);padding:3px 0;}
+.cdh.we{color:var(--orange);}
+.cd{background:#060e18;border:1px solid #09192a;border-radius:5px;padding:5px 2px;text-align:center;min-height:48px;}
+.cd.hs{background:#071a2e;border-color:#0f3a5a;}
+.cd.dr{background:#120818;border-color:#2a0a40;}
+.cd-n{font-size:10px;font-weight:600;color:var(--text3);margin-bottom:2px;}
+.cd.we .cd-n{color:var(--orange);}
+.cd-c{font-size:16px;font-weight:700;line-height:1;color:var(--blue-l);}
+.cd.dr .cd-c{color:var(--purple-l);}
+.cd-l{font-size:7px;color:var(--text3);}
+.cl-item{background:var(--bg2);border-left:3px solid var(--blue);border-radius:6px;padding:9px 11px;margin-bottom:7px;}
+.cl-item.dr{border-left-color:var(--purple);}
+
+/* Nav */
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:480px;background:#060f1a;border-top:2px solid var(--border);
+  display:flex;z-index:200;padding-bottom:env(safe-area-inset-bottom);}
+.nb{flex:1;padding:12px 8px 9px;background:transparent;border:none;
+  color:var(--text3);font-size:9px;cursor:pointer;font-family:'DM Sans',sans-serif;
+  display:flex;flex-direction:column;align-items:center;gap:3px;letter-spacing:1px;text-transform:uppercase;}
+.nb.on{background:var(--bg3);color:var(--blue-l);}
+.nb-i{font-size:18px;line-height:1;}
+.nb.add .nb-i{font-size:22px;}
+::-webkit-scrollbar{width:0;height:0;}
+</style>
+</head>
+<body>
+
+<!-- Step 1: pick name -->
+<div id="login-screen">
+  <div class="l-eye">Strike Tracker</div>
+  <div class="l-title">Nina</div>
+  <div class="l-year">2026</div>
+  <div class="l-who">Who are you?</div>
+  <button class="l-btn ed" onclick="pickName('James')"><span>James</span><span class="l-badge">Editor</span></button>
+  <button class="l-btn ed" onclick="pickName('Bianca')"><span>Bianca</span><span class="l-badge">Editor</span></button>
+  <button class="l-btn ed" onclick="pickName('Michael')"><span>Michael</span><span class="l-badge">Editor</span></button>
+  <button class="l-btn" onclick="login('Nina')"><span>Nina</span><span class="l-badge">View Only</span></button>
+</div>
+
+<!-- Step 2: password (editors only) -->
+<div id="pw-screen">
+  <button class="pw-back" onclick="backToNames()">← Back</button>
+  <div class="pw-for">Signing in as</div>
+  <div class="pw-name" id="pw-name">James</div>
+  <div class="pw-label">Enter Password</div>
+  <input class="pw-input" type="password" id="pw-input" maxlength="20"
+    placeholder="···" onkeydown="if(event.key==='Enter')checkPw()">
+  <div class="pw-err" id="pw-err"></div>
+  <button class="pw-btn" onclick="checkPw()">Enter</button>
+</div>
+
+<div id="app-screen" class="screen">
+  <div class="hdr">
+    <div class="hdr-row">
+      <div>
+        <div class="hdr-eye">Strike Tracker</div>
+        <div class="hdr-name">Nina</div>
+        <div class="hdr-sub">2026 · May – December</div>
+      </div>
+      <div style="text-align:right">
+        <div class="role-badge" id="rbadge">Editor</div>
+        <button class="sw-btn" onclick="logout()">Switch user</button>
+      </div>
+    </div>
+    <div class="sync-lbl" id="slbl"></div>
+  </div>
+
+  <div class="totals">
+    <div class="t-eye">Monthly Totals</div>
+    <div class="t-row" id="totals-row"></div>
+  </div>
+
+  <div id="view-log" class="view on">
+    <div class="v-eye" id="log-eye"></div>
+    <div id="log-list"></div>
+  </div>
+  <div id="view-add" class="view">
+    <div class="v-eye">Log a Strike</div>
+    <div id="add-ok" class="ok-msg" style="display:none">Strike logged.</div>
+    <div id="add-form"></div>
+  </div>
+  <div id="view-calendar" class="view">
+    <div class="cm-row" id="cm-row"></div>
+    <div class="cg" id="cg"></div>
+    <div id="cl"></div>
+  </div>
+
+  <nav class="nav" id="nav"></nav>
+</div>
+
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import{getFirestore,collection,onSnapshot,addDoc,updateDoc,deleteDoc,doc,serverTimestamp,query,orderBy}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+// ── FIREBASE CONFIG ── paste yours below after setup (see README) ──────────
+const FC={
+  apiKey:"AIzaSyDhip8yySGHptafi8ILbKe0QOH2QYBtmbg",
+  authDomain:"nina-strikes.firebaseapp.com",
+  projectId:"nina-strikes",
+  storageBucket:"nina-strikes.firebasestorage.app",
+  messagingSenderId:"692647187629",
+  appId:"1:692647187629:web:40453f219a100284442224"
+};
+// ──────────────────────────────────────────────────────────────────────────────
+
+const app=initializeApp(FC);
+const db=getFirestore(app);
+
+const EDITORS=["James","Bianca","Michael"];
+const MONTHS=["May","June","July","August","September","October","November","December"];
+const MN={May:5,June:6,July:7,August:8,September:9,October:10,November:11,December:12};
+const YEAR=2026;
+const ST=["1. Rude","2. Cancelled event","3. Not up or ready on time","4. Room not clean","5. Drugs/Self-harm/Laxatives"];
+
+let user=localStorage.getItem("nina_user")||null;
+let pendingName=null;
+let strikes=[];
+let view="log";
+let calM="May";
+let editId=null;
+let editSt={};
+let unsub=null;
+
+const EDITOR_PW="165";
+const isEd=()=>EDITORS.includes(user);
+const isDr=t=>t&&t.startsWith("5.");
+const dim=(m,y)=>new Date(y,m,0).getDate();
+const fdm=(m,y)=>{const d=new Date(y,m-1,1).getDay();return d===0?6:d-1;};
+const dk=(month,day)=>`${YEAR}-${String(MN[month]).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+const $=id=>document.getElementById(id);
+const sync=msg=>$("slbl").textContent=msg||"";
+
+function boot(){
+  if(user){showApp();startSync();}
+  else showLogin();
+}
+
+function showLogin(){
+  $("login-screen").style.display="flex";
+  $("pw-screen").style.display="none";
+  $("app-screen").style.display="none";
+}
+function showApp(){
+  $("login-screen").style.display="none";
+  $("pw-screen").style.display="none";
+  $("app-screen").style.display="block";
+  renderBadge();renderNav();renderAddForm();renderCalMonths();
+  setView("log");
+}
+
+window.pickName=name=>{
+  pendingName=name;
+  $("pw-name").textContent=name;
+  $("pw-input").value="";
+  $("pw-err").textContent="";
+  $("login-screen").style.display="none";
+  $("pw-screen").style.display="flex";
+  setTimeout(()=>$("pw-input").focus(),100);
+};
+window.backToNames=()=>{
+  pendingName=null;
+  $("pw-screen").style.display="none";
+  $("login-screen").style.display="flex";
+};
+window.checkPw=()=>{
+  const val=$("pw-input").value;
+  if(val===EDITOR_PW){
+    login(pendingName);
+  } else {
+    $("pw-err").textContent="Incorrect password.";
+    $("pw-input").value="";
+    $("pw-input").focus();
+  }
+};
+window.login=name=>{user=name;localStorage.setItem("nina_user",name);showApp();startSync();};
+window.logout=()=>{user=null;localStorage.removeItem("nina_user");if(unsub)unsub();showLogin();};
+
+function startSync(){
+  sync("Connecting...");
+  const q=query(collection(db,"strikes"),orderBy("date","desc"));
+  unsub=onSnapshot(q,snap=>{
+    strikes=snap.docs.map(d=>({id:d.id,...d.data()}));
+    sync("");renderAll();
+  },e=>{sync("Offline — check connection");console.error(e);});
+}
+
+async function addS(data){sync("Saving...");await addDoc(collection(db,"strikes"),{...data,createdAt:serverTimestamp()});}
+async function updS(id,data){sync("Saving...");await updateDoc(doc(db,"strikes",id),data);}
+async function delS(id){sync("Deleting...");await deleteDoc(doc(db,"strikes",id));}
+
+function renderAll(){renderTotals();renderLog();renderCalendar();}
+
+function renderBadge(){
+  const b=$("rbadge");
+  if(isEd()){b.className="role-badge ed";b.textContent="Editor";}
+  else{b.className="role-badge vw";b.textContent="View Only";}
+}
+
+function renderNav(){
+  const tabs=[{id:"log",i:"☰",l:"Log"},...(isEd()?[{id:"add",i:"＋",l:"Add Strike",cls:"add"}]:[]),{id:"calendar",i:"▦",l:"Calendar"}];
+  $("nav").innerHTML=tabs.map(t=>`<button class="nb ${t.cls||""} ${view===t.id?"on":""}" onclick="setView('${t.id}')"><span class="nb-i">${t.i}</span>${t.l}</button>`).join("");
+}
+
+function renderTotals(){
+  const tot={};MONTHS.forEach(m=>tot[m]=0);
+  strikes.forEach(s=>{if(tot[s.month]!==undefined)tot[s.month]++;});
+  $("totals-row").innerHTML=MONTHS.map(m=>`<div class="mpill ${tot[m]>0?"on":""}"><div class="mpill-n">${m.slice(0,3)}</div><div class="mpill-c">${tot[m]}</div></div>`).join("");
+}
+
+function renderLog(){
+  const sorted=[...strikes].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  $("log-eye").textContent=strikes.length?`${strikes.length} Strike${strikes.length!==1?"s":""} Total`:"";
+  if(!strikes.length){$("log-list").innerHTML=`<div class="empty"><div class="empty-i">✓</div>No strikes logged yet.</div>`;return;}
+  $("log-list").innerHTML=sorted.map(s=>editId===s.id?editHTML(s):cardHTML(s)).join("");
+}
+
+function cardHTML(s){
+  return`<div class="sc ${isDr(s.strikeType)?"dr":""}">
+    <div class="sc-row">
+      <div style="flex:1">
+        <div class="sc-type">${s.strikeType}</div>
+        <div class="sc-meta">${s.month} ${s.day}, ${YEAR} &nbsp;·&nbsp; ${s.enteredBy}</div>
+        ${s.notes?`<div class="sc-notes">"${s.notes}"</div>`:""}
+      </div>
+      ${isEd()?`<div class="sc-acts"><button class="btn-e" onclick="startEdit('${s.id}')">Edit</button><button class="btn-d" onclick="doDelete('${s.id}')">Del</button></div>`:""}
+    </div></div>`;
+}
+
+function editHTML(s){
+  const st=editSt[s.id]||{};
+  const cur=(k,def)=>st[k]!==undefined?st[k]:def;
+  const ecs=EDITORS.map(e=>`<button class="chip ${cur("enteredBy",s.enteredBy)===e?"on":""}" onclick="ep('${s.id}','enteredBy','${e}',this)">${e}</button>`).join("");
+  const tcs=ST.map(t=>`<button class="chip ${isDr(t)?"drc":""} ${cur("strikeType",s.strikeType)===t?"on":""}" onclick="ep('${s.id}','strikeType','${t}',this)">${t}</button>`).join("");
+  const mcs=MONTHS.map(m=>`<button class="chip ${cur("month",s.month)===m?"on":""}" onclick="ep('${s.id}','month','${m}',this)">${m}</button>`).join("");
+  const dcs=Array.from({length:31},(_,i)=>i+1).map(d=>`<button class="chip day ${cur("day",s.day)===d?"on":""}" onclick="ep('${s.id}','day',${d},this)">${d}</button>`).join("");
+  return`<div class="ec">
+    <div class="ec-title">Editing Strike</div>
+    <div class="field"><div class="fl">Entered By</div><div class="cr">${ecs}</div></div>
+    <div class="field"><div class="fl">Strike for:</div><div class="cr">${tcs}</div></div>
+    <div class="field"><div class="fl">Month</div><div class="cr">${mcs}</div></div>
+    <div class="field"><div class="fl">Day</div><div class="cr">${dcs}</div></div>
+    <div class="field"><div class="fl">Notes</div><textarea id="en-${s.id}" rows="2">${s.notes||""}</textarea></div>
+    <div id="ee-${s.id}" class="err" style="display:none"></div>
+    <div class="brow"><button class="btn-p" onclick="saveEdit('${s.id}')">Save</button><button class="btn-s" onclick="cancelEdit()">Cancel</button></div>
+  </div>`;
+}
+
+window.ep=(id,k,v,btn)=>{
+  if(!editSt[id])editSt[id]={};
+  editSt[id][k]=v;
+  btn.closest(".cr").querySelectorAll(".chip").forEach(c=>c.classList.remove("on"));
+  btn.classList.add("on");
+};
+window.startEdit=id=>{editId=id;if(!editSt[id])editSt[id]={};renderLog();};
+window.cancelEdit=()=>{editId=null;renderLog();};
+window.saveEdit=async id=>{
+  const s=strikes.find(x=>x.id===id);
+  const st=editSt[id]||{};
+  const data={
+    enteredBy:st.enteredBy||s.enteredBy,
+    strikeType:st.strikeType||s.strikeType,
+    month:st.month||s.month,
+    day:st.day||s.day,
+    notes:($("en-"+id)||{}).value??s.notes,
+  };
+  const mn=MN[data.month],maxD=dim(mn,YEAR);
+  if(data.day>maxD){const el=$("ee-"+id);el.textContent=`${data.month} only has ${maxD} days.`;el.style.display="block";return;}
+  data.date=dk(data.month,data.day);
+  await updS(id,data);editId=null;
+};
+window.doDelete=async id=>{
+  if(!confirm("Delete this strike?"))return;
+  if(editId===id)editId=null;
+  await delS(id);
+};
+
+// ── Add form ────────────────────────────────────────────────────────────────
+let addSt={};
+function renderAddForm(){
+  addSt={enteredBy:user};
+  const ecs=EDITORS.map(e=>`<button class="chip ${e===user?"on":""}" onclick="pa('enteredBy','${e}',this)">${e}</button>`).join("");
+  const tcs=ST.map(t=>`<button class="chip ${isDr(t)?"drc":""}" onclick="pa('strikeType','${t}',this)">${t}</button>`).join("");
+  const mcs=MONTHS.map(m=>`<button class="chip" onclick="pa('month','${m}',this)">${m}</button>`).join("");
+  const dcs=Array.from({length:31},(_,i)=>i+1).map(d=>`<button class="chip day" onclick="pa('day',${d},this)">${d}</button>`).join("");
+  $("add-form").innerHTML=`
+    <div class="field"><div class="fl">Entered By</div><div class="cr">${ecs}</div></div>
+    <div class="field"><div class="fl">Strike for:</div><div class="cr">${tcs}</div></div>
+    <div class="field"><div class="fl">Month</div><div class="cr">${mcs}</div></div>
+    <div class="field"><div class="fl">Day</div><div class="cr">${dcs}</div></div>
+    <div class="field"><div class="fl">Notes (optional)</div><textarea id="add-notes" rows="3" placeholder="Add context..."></textarea></div>
+    <div id="add-err" class="err" style="display:none"></div>
+    <button class="btn-p" onclick="submitAdd()">Log Strike</button>`;
+}
+
+window.pa=(k,v,btn)=>{
+  addSt[k]=v;
+  btn.closest(".cr").querySelectorAll(".chip").forEach(c=>c.classList.remove("on"));
+  btn.classList.add("on");
+};
+window.submitAdd=async()=>{
+  const err=$("add-err");err.style.display="none";
+  if(!addSt.enteredBy||!addSt.strikeType||!addSt.month||!addSt.day){err.textContent="Please fill in all fields.";err.style.display="block";return;}
+  const mn=MN[addSt.month],maxD=dim(mn,YEAR);
+  if(addSt.day>maxD){err.textContent=`${addSt.month} only has ${maxD} days.`;err.style.display="block";return;}
+  const notes=$("add-notes").value||"";
+  await addS({enteredBy:addSt.enteredBy,strikeType:addSt.strikeType,month:addSt.month,day:addSt.day,date:dk(addSt.month,addSt.day),notes});
+  $("add-ok").style.display="block";
+  setTimeout(()=>{$("add-ok").style.display="none";setView("log");renderAddForm();},1100);
+};
+
+// ── Calendar ─────────────────────────────────────────────────────────────────
+function renderCalMonths(){
+  $("cm-row").innerHTML=MONTHS.map(m=>`<button class="cm-btn ${calM===m?"on":""}" onclick="setCal('${m}')">${m}</button>`).join("");
+}
+function renderCalendar(){
+  renderCalMonths();
+  const mn=MN[calM],total=dim(mn,YEAR),first=fdm(mn,YEAR);
+  const byD={};strikes.forEach(s=>{if(!byD[s.date])byD[s.date]=[];byD[s.date].push(s);});
+  let g=["M","T","W","T","F","S","S"].map((d,i)=>`<div class="cdh ${i>=5?"we":""}">${d}</div>`).join("");
+  for(let i=0;i<first;i++)g+=`<div></div>`;
+  for(let d=1;d<=total;d++){
+    const dkey=dk(calM,d),ds=byD[dkey]||[];
+    const hasDr=ds.some(s=>isDr(s.strikeType));
+    const col=(first+d-1)%7,isWE=col>=5;
+    g+=`<div class="cd ${ds.length?"hs":""} ${hasDr?"dr":""} ${isWE?"we":""}">
+      <div class="cd-n">${d}</div>
+      ${ds.length?`<div class="cd-c">${ds.length}</div><div class="cd-l">strike${ds.length>1?"s":""}</div>`:""}
+    </div>`;
+  }
+  $("cg").innerHTML=g;
+  const pfx=`${YEAR}-${String(mn).padStart(2,"0")}`;
+  const ms=strikes.filter(s=>s.date&&s.date.startsWith(pfx)).sort((a,b)=>a.date.localeCompare(b.date));
+  $("cl").innerHTML=ms.length
+    ?`<div class="v-eye" style="margin-top:16px">${calM} · ${ms.length} Strike${ms.length!==1?"s":""}</div>`
+      +ms.map(s=>`<div class="cl-item ${isDr(s.strikeType)?"dr":""}"><div class="sc-type" style="font-size:12px">${s.strikeType}</div><div class="sc-meta" style="margin-top:2px">${s.month} ${s.day} · ${s.enteredBy}</div>${s.notes?`<div class="sc-notes">"${s.notes}"</div>`:""}</div>`).join("")
+    :`<div style="text-align:center;padding:20px 0;color:var(--text3);font-size:12px">No strikes in ${calM}.</div>`;
+}
+
+window.setCal=m=>{calM=m;renderCalendar();};
+window.setView=v=>{
+  view=v;
+  document.querySelectorAll(".view").forEach(el=>el.classList.remove("on"));
+  $("view-"+v).classList.add("on");
+  renderNav();
+  if(v==="add")renderAddForm();
+};
+
+boot();
+</script>
+</body>
+</html>
